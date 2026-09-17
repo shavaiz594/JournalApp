@@ -4,5 +4,7 @@ public enum Sentiment {
     HAPPY,
     SAD,
     ANGRY,
-    ANXIOUS
+    ANXIOUS,
+    CALM,
+    LONELY
 }

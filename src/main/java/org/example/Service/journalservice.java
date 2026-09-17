@@ -1,5 +1,7 @@
 package org.example.Service;
 import org.bson.types.ObjectId;
+import org.example.Enums.Sentiment;
+import org.example.Utils.Helper_class;
 import org.example.entity.Journalentry;
 import org.example.entity.UserEntry;
 import org.example.repository.journalrepo;
@@ -18,7 +20,10 @@ import java.util.Optional;
 
 @Service
 public class journalservice {
-
+    @Autowired
+    Helper_class helper;
+    @Autowired
+    ChatService chatService;
     @Autowired
     private journalrepo journalrepo;
     @Autowired
@@ -32,8 +37,11 @@ public class journalservice {
 
             System.out.println("User from DB = " + user);
             journalentry.setDate(LocalDateTime.now());
+            Sentiment mood=chatService.getmoodfromLLM(journalentry.getContent());
+            journalentry.setMood(mood);
             Journalentry saved = journalrepo.save(journalentry);
             user.getJournalentries().add(saved);
+            helper.savedatatovectordb(journalentry,username);
             userservice.updateentry(user);
         }
         catch (Exception e){

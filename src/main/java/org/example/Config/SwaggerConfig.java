@@ -1,4 +1,4 @@
-package org.example.securityconfig;
+package org.example.Config;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;

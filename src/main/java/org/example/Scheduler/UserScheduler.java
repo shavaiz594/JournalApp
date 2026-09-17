@@ -32,7 +32,7 @@ public class UserScheduler {
             List<Journalentry>entries=user.getJournalentries();
             List<Sentiment>sentiments=entries.stream()
                     .filter(x->x.getDate().isAfter(LocalDateTime.now().minus(7, ChronoUnit.DAYS)))
-                    .map(x->x.getSentiment()).collect(Collectors.toList());
+                    .map(x->x.getMood()).collect(Collectors.toList());
             Map<Sentiment,Integer> sentimentcount=new HashMap<>();
             for(Sentiment sentiment:sentiments){
                 if(sentiment!=null){

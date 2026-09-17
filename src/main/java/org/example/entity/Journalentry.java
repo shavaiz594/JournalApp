@@ -22,5 +22,5 @@ public class Journalentry {
     private String type;
     private String content;
     private LocalDateTime date;
-    private Sentiment sentiment;
+    private Sentiment mood;
 }
