@@ -67,7 +67,7 @@ public class Publiccontroller {
     public ResponseEntity<?>githubActionsCICD() {
         return new ResponseEntity<>("CICD is running",HttpStatus.OK);
     }
-    @GetMapping("/awake")
+    @GetMapping("/Awake")
     public ResponseEntity<?>awake(){
         return new ResponseEntity<>(HttpStatus.OK);
     }
