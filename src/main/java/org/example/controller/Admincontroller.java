@@ -32,7 +32,7 @@ public class Admincontroller {
     @PostMapping("/create")
     @Operation(summary="Admin is created by the current admin")
     public void createAdminuser(@RequestBody UserEntry userEntry){
-        userservice.Saveadmin(userEntry);
+        userservice.saveAdmin(userEntry);
     }
     @GetMapping("/clear-cache")
     public void clearcache(){

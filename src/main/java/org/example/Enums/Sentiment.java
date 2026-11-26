@@ -6,5 +6,10 @@ public enum Sentiment {
     ANGRY,
     ANXIOUS,
     CALM,
-    LONELY
+    GRATEFUL,
+    HOPEFUL,
+    EXCITED,
+    STRESSED,
+    LONELY,
+    NEUTRAL,
 }

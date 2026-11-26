@@ -2,6 +2,7 @@ package ServiceTests;
 
 import org.example.Journalapplication;
 import org.example.Service.EmailService;
+import org.example.Service.MonthlyReflectionService;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,9 +12,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 @Disabled
 public class EmailServiceTest {
     @Autowired
-    private EmailService emailService;
+    private MonthlyReflectionService  monthlyReflectionService;
     @Test
     public void testEmailService() {
-        emailService.sendEmail("shavaizumar288@gmail.com","Testing Java mail sender","Hi bro Kaisa Hai");
+        monthlyReflectionService.sendMonthlyReflection();
     }
 }

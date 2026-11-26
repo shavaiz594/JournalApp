@@ -1,7 +1,6 @@
 package org.example.controller;
 
 import lombok.extern.slf4j.Slf4j;
-import org.example.Filter.Jwtfilter;
 import org.example.Service.UserserviceAuth;
 import org.example.Utils.JWTUtil;
 import org.example.entity.UserEntry;
@@ -9,9 +8,6 @@ import org.example.repository.Userrepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;

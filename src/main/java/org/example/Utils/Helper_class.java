@@ -1,7 +1,7 @@
 package org.example.Utils;
 
 import lombok.extern.slf4j.Slf4j;
-import org.example.entity.Journalentry;
+import org.example.entity.JournalEntry;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -16,7 +16,7 @@ import java.util.Map;
 public class Helper_class {
     @Autowired
     VectorStore vectorStore;
-    public void savedatatovectordb(Journalentry journalentry,String username) {
+    public void savedatatovectordb(JournalEntry journalentry, String username) {
         Document document=new Document(
                 journalentry.getContent(),
                 Map.of("journalentry",journalentry.getId(),"userid",username)
