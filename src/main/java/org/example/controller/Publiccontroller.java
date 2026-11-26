@@ -67,13 +67,8 @@ public class Publiccontroller {
     public ResponseEntity<?>githubActionsCICD() {
         return new ResponseEntity<>("CICD is running",HttpStatus.OK);
     }
-    @GetMapping("/sendEmail")
-    public ResponseEntity<?>sendEmail(){
-        try{
-            monthlyReflectionService.sendMonthlyReflection();
-            return new ResponseEntity<>(Map.of("message","Send Email Successfully"),HttpStatus.OK);
-        }catch(Exception e){
-            return new ResponseEntity<>(Map.of("message","Send Email Failed"),HttpStatus.BAD_REQUEST);
-        }
+    @GetMapping("/awake")
+    public ResponseEntity<?>awake(){
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 }
