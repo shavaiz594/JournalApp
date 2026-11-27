@@ -72,7 +72,7 @@ public class appsecurity{
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                Arrays.asList("http://localhost:5175","http://localhost:5173","http://localhost:5174")
+                Arrays.asList("https://echo-ink-frontend.vercel.app")
         );
 
         configuration.setAllowedMethods(
