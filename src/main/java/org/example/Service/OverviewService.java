@@ -9,6 +9,8 @@ import org.example.repository.journalrepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class OverviewService {
     @Autowired
@@ -23,7 +25,7 @@ public class OverviewService {
             throw new RuntimeException("User not found");
         }
         ObjectId id=user.getId();
-        JournalEntry entry=journalrepo.findFirstByUserIdOrderByDateDesc(id).get();
+        JournalEntry entry=journalrepo.findFirstByUserIdOrderByDateDesc(id).orElse(null);
         if(entry==null){
             return null;
         }

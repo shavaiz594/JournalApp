@@ -8,6 +8,7 @@ import org.example.Dto.JournalEntryResponse;
 import org.example.Dto.JournalSearchRequest;
 import org.example.Service.Userservice;
 import org.example.Service.JournalService;
+import org.example.Utils.Helper_class;
 import org.example.entity.JournalEntry;
 import org.example.repository.journalrepo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +30,8 @@ public class Journalcontroller {
     private Userservice  userservice;
     @Autowired
     private journalrepo journalrepo;
+    @Autowired
+    private Helper_class helper;
     private Map<Long, JournalEntry> journalentries=new HashMap<>();
     @GetMapping
     @Operation(summary = "Returns all journal entries related to the user")
@@ -78,6 +81,7 @@ public class Journalcontroller {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             String username = authentication.getName();
             Journalservice.deleteJournalEntry(myid, username);
+            helper.deleteJournalFromVectorDb(myid.toString(),username);
             return new ResponseEntity<>(Map.of("message", "journal entry deleted"), HttpStatus.OK);
         }catch (Exception e) {
             return new ResponseEntity<>(Map.of("message","Error while deleting journal entry!"),HttpStatus.BAD_REQUEST);

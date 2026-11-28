@@ -123,7 +123,7 @@ public class JournalService {
             response.setMood(entry.getMood());
             response.setName(entry.getName());
             response.setContent(entry.getContent());
-            response.setId(entry.getUserId().toString());
+            response.setId(entry.getId().toString());
             return response;
         }).toList();
    }
@@ -132,7 +132,15 @@ public class JournalService {
         if(user==null){
             throw new RuntimeException("User not found");
         }
+        System.out.println("Deleting journal ID: " + id);
+
+        boolean existsBefore = journalrepo.existsById(id);
+        System.out.println("Exists before deletion: " + existsBefore);
+
         journalrepo.deleteById(id);
+
+        boolean existsAfter = journalrepo.existsById(id);
+        System.out.println("Exists after deletion: " + existsAfter);
     }
     public List<JournalEntryResponse> searchJournalEntries(String username, JournalSearchRequest request){
         UserEntry user=userservice.findByUsername(username);
@@ -158,7 +166,7 @@ public class JournalService {
             response.setMood(entry.getMood());
             response.setName(entry.getName());
             response.setContent(entry.getContent());
-            response.setId(entry.getUserId().toString());
+            response.setId(entry.getId().toString());
             return response;
         }).toList();
     }
