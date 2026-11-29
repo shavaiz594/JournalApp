@@ -81,7 +81,7 @@ public class ChatService {
                     .stream()
                     .content();
         }
-        String context= helper.getdatafromvectordb(query,username);
+        String context= helper.getDataFromVectorDb(query,username);
         return chatClient
                 .prompt()
                 .system(system -> system

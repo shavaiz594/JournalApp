@@ -66,7 +66,7 @@ public class JournalService {
             journalentry.setContent(journalentry1.getContent());
             journalentry.setUserId(user.getId());
             JournalEntry saved = journalrepo.save(journalentry);
-            helper.savedatatovectordb(journalentry,username);
+            helper.saveDataToVectorDb(journalentry,username);
             JournalEntryResponse response=new JournalEntryResponse();
             response.setDate(saved.getDate());
             response.setMood(saved.getMood());

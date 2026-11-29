@@ -20,15 +20,20 @@ public class Helper_class {
     VectorStore vectorStore;
     @Autowired
     private Userrepo userrepo;
-    public void savedatatovectordb(JournalEntry journalentry, String username) {
+    public void saveDataToVectorDb(JournalEntry journalentry, String username) {
         UserEntry user=userrepo.findByUsername(username);
+        String content= """
+                name:%s
+                content:%s
+                date:%s
+                """.formatted(journalentry.getName(),journalentry.getContent(),journalentry.getDate());
         Document document=new Document(
-                journalentry.getContent(),
-                Map.of("journalentry",journalentry.getId(),"userid",user.getId().toString())
+                content,
+                Map.of("journalentry",journalentry.getId().toString(),"userid",user.getId().toString())
         );
         vectorStore.add(List.of(document));
     }
-    public String getdatafromvectordb(String content,String username){
+    public String getDataFromVectorDb(String content,String username){
         UserEntry user=userrepo.findByUsername(username);
         SearchRequest searchRequest = SearchRequest.builder().query(content).topK(5)
                 .filterExpression("userid == '"+user.getId().toString()+"'").build();
