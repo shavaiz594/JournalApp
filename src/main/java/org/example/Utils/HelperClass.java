@@ -15,7 +15,7 @@ import java.util.Map;
 
 @Component
 @Slf4j
-public class Helper_class {
+public class HelperClass {
     @Autowired
     VectorStore vectorStore;
     @Autowired

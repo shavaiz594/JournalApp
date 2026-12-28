@@ -2,11 +2,13 @@ package org.example.Service;
 import org.bson.types.ObjectId;
 import org.example.Dto.JournalEntryResponse;
 import org.example.Dto.OverviewResponseDto;
+import org.example.Exception.UsernameNotFoundException;
 import org.example.entity.JournalEntry;
 import org.example.entity.UserEntry;
 import org.example.repository.Userrepo;
 import org.example.repository.journalrepo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,10 +21,11 @@ public class OverviewService {
     private Userrepo userrepo;
     @Autowired
     private ChatService chatService;
+    @Cacheable(value = "overview", key = "#username")
     public OverviewResponseDto getOverview(String username) {
         UserEntry user=userrepo.findByUsername(username);
-        if(user==null){
-            throw new RuntimeException("User not found");
+        if (user == null) {
+            throw new UsernameNotFoundException("Username not found");
         }
         ObjectId id=user.getId();
         JournalEntry entry=journalrepo.findFirstByUserIdOrderByDateDesc(id).orElse(null);

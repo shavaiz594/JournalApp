@@ -1,5 +1,6 @@
 package org.example.controller;
 
+import jakarta.validation.Valid;
 import org.example.Dto.UserLogin;
 import org.example.Dto.UserSignup;
 import io.swagger.v3.oas.annotations.Operation;
@@ -8,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.Service.MonthlyReflectionService;
 import org.example.Service.Userservice;
 import org.example.Service.UserserviceAuth;
-import org.example.Utils.JWTUtil;
+import org.example.Utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +24,7 @@ import java.util.Map;
 @RequestMapping("/public")
 @Slf4j
 @Tag(name="PUBLIC APIs")
-public class Publiccontroller {
+public class PublicController {
     @Autowired
     Userservice userservice;
     @Autowired
@@ -31,14 +32,14 @@ public class Publiccontroller {
     @Autowired
     private UserserviceAuth userserviceAuth;
     @Autowired
-    private JWTUtil jwtutil;
+    private JwtUtil jwtutil;
     @Autowired
     private MonthlyReflectionService monthlyReflectionService;
     @PostMapping("/signup")
     @Operation(summary = "Saves the Info of the new user")
-    public ResponseEntity<?> signup(@RequestBody UserSignup usersignup) {
+    public ResponseEntity<?> signup(@Valid @RequestBody UserSignup usersignup) {
         try {
-            userservice.Saveentry(usersignup);
+            userservice.saveEntry(usersignup);
             return new ResponseEntity<>(Map.of("message","Signup Successfull"),HttpStatus.OK);
         }catch (Exception e){
             return new ResponseEntity<>(Map.of("message","Signup Failed"),HttpStatus.BAD_REQUEST);
@@ -46,7 +47,7 @@ public class Publiccontroller {
     }
     @PostMapping("/login")
     @Operation(summary = "Verifies the user and generates a JWT token")
-    public ResponseEntity<?> login(@RequestBody UserLogin userEntry) {
+    public ResponseEntity<?> login(@Valid @RequestBody UserLogin userEntry) {
         try{
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(userEntry.getUsername(), userEntry.getPassword()));
@@ -62,10 +63,6 @@ public class Publiccontroller {
     @GetMapping("/")
     public ResponseEntity<?>healthcheck() {
         return new ResponseEntity<>("Backend Service is currently running",HttpStatus.OK);
-    }
-    @GetMapping("/githubactions")
-    public ResponseEntity<?>githubActionsCICD() {
-        return new ResponseEntity<>("CICD is running",HttpStatus.OK);
     }
     @GetMapping("/Awake")
     public ResponseEntity<?>awake(){

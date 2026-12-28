@@ -2,13 +2,19 @@ package org.example.Service;
 import org.bson.types.ObjectId;
 import org.example.Dto.JournalEntryRequest;
 import org.example.Dto.JournalEntryResponse;
+import org.example.Dto.JournalScrollResponse;
 import org.example.Dto.JournalSearchRequest;
 import org.example.Enums.Sentiment;
-import org.example.Utils.Helper_class;
+import org.example.Exception.UsernameNotFoundException;
+import org.example.Utils.HelperClass;
 import org.example.entity.JournalEntry;
 import org.example.entity.UserEntry;
 import org.example.repository.journalrepo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -24,11 +30,11 @@ public class JournalService {
     @Autowired
     private IntentClassificationService classificationService;
     @Autowired
-    Helper_class helper;
-    @Autowired
-    ChatService chatService;
+    HelperClass helper;
     @Autowired
     private journalrepo journalrepo;
+    @Autowired
+    private OverviewCacheService overviewCacheService;
     @Autowired
     private Userservice userservice;
     @Autowired
@@ -55,7 +61,7 @@ public class JournalService {
         try {
             UserEntry user = userservice.findByUsername(username);
             if (user == null) {
-                throw new RuntimeException("User not found");
+                throw new UsernameNotFoundException("Username not found");
             }
             JournalEntry journalentry = new JournalEntry();
             System.out.println("User from DB = " + user);
@@ -72,19 +78,20 @@ public class JournalService {
             response.setMood(saved.getMood());
             response.setName(saved.getName());
             response.setContent(saved.getContent());
-            response.setId(saved.getUserId().toString());
+            response.setId(saved.getId().toString());
+            overviewCacheService.evictOverview(username);
             return response;
         }
         catch (Exception e){
             System.out.println(e);
-            throw new RuntimeException("Error saving entry");
+            throw new RuntimeException("Error saving Journal entry");
         }
 
     }
     public JournalEntryResponse updateEntry(JournalEntryRequest entry,ObjectId id,String username) {
         UserEntry user = userservice.findByUsername(username);
         if (user == null) {
-            throw new RuntimeException("Username not found");
+            throw new UsernameNotFoundException("Username not found");
         }
         ObjectId userid=user.getId();
         JournalEntry journalentry = journalrepo.findById(id).orElse(null);
@@ -108,16 +115,27 @@ public class JournalService {
         response.setId(entry1.getUserId().toString());
         return response;
     }
-   public List<JournalEntryResponse>getAllJournalEntries(String username){
+   public JournalScrollResponse getAllJournalEntries(String username,int page,int size){
         UserEntry user = userservice.findByUsername(username);
-        if (user == null) {
-            throw new RuntimeException("Username not found");
+       if (user == null) {
+           throw new UsernameNotFoundException("Username not found");
+       }
+       Sort sort = Sort.by(Sort.Direction.DESC, "date")
+               .and(Sort.by(Sort.Direction.DESC, "id"));
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                sort
+        );
+        Slice<JournalEntry> entries =
+               journalrepo.findByUserId(user.getId(), pageable);
+        if (entries.isEmpty()) {
+            return new JournalScrollResponse(
+                    List.of(),
+                    false
+            );
         }
-        List<JournalEntry>entries=journalrepo.findByUserId(user.getId());
-        if(entries==null){
-            return java.util.List.of();
-        }
-        return entries.stream().map(entry->{
+        List<JournalEntryResponse> responses= entries.stream().map(entry->{
             JournalEntryResponse response=new JournalEntryResponse();
             response.setDate(entry.getDate());
             response.setMood(entry.getMood());
@@ -126,28 +144,24 @@ public class JournalService {
             response.setId(entry.getId().toString());
             return response;
         }).toList();
+        return new JournalScrollResponse(responses, true);
    }
     public void  deleteJournalEntry(ObjectId id, String username) {
         UserEntry user=userservice.findByUsername(username);
-        if(user==null){
-            throw new RuntimeException("User not found");
+        if (user == null) {
+            throw new UsernameNotFoundException("Username not found");
         }
-        System.out.println("Deleting journal ID: " + id);
-
-        boolean existsBefore = journalrepo.existsById(id);
-        System.out.println("Exists before deletion: " + existsBefore);
 
         journalrepo.deleteById(id);
-
-        boolean existsAfter = journalrepo.existsById(id);
-        System.out.println("Exists after deletion: " + existsAfter);
+        overviewCacheService.evictOverview(username);
     }
-    public List<JournalEntryResponse> searchJournalEntries(String username, JournalSearchRequest request){
+    public JournalScrollResponse searchJournalEntries(String username, JournalSearchRequest request,Pageable pageable){
         UserEntry user=userservice.findByUsername(username);
         if (user == null) {
-            throw new RuntimeException("Username not found");
+            throw new UsernameNotFoundException("Username not found");
         }
         ObjectId userId=user.getId();
+
         Query query=new Query();
         query.addCriteria(Criteria.where("userId").is(userId));
         if(request.getMood()!=null && !request.getMood().isEmpty()){
@@ -156,11 +170,26 @@ public class JournalService {
         if(request.getName()!=null && !request.getName().isEmpty()){
             query.addCriteria(Criteria.where("name").regex(buildTitleRegex(request.getName()),"i"));
         }
+        Sort sort = Sort.by(Sort.Direction.DESC, "date")
+                .and(Sort.by(Sort.Direction.DESC, "id"));
+        Pageable sortedPageable=PageRequest.of(pageable.getPageNumber(),pageable.getPageSize(),sort);
+        query.with(sort);
+        query.skip(sortedPageable.getOffset());
+        query.limit(sortedPageable.getPageSize() + 1);
+
         List<JournalEntry> entries=mongoTemplate.find(query, JournalEntry.class);
-        if(entries==null){
-            return java.util.List.of();
+        if (entries.isEmpty()) {
+            return new JournalScrollResponse(
+                    List.of(),
+                    false
+            );
         }
-        return entries.stream().map(entry->{
+        boolean hasNext =
+                entries.size() > sortedPageable.getPageSize();
+        if (hasNext) {
+            entries.remove(entries.size() - 1);
+        }
+        List<JournalEntryResponse>responses= entries.stream().map(entry->{
             JournalEntryResponse response=new JournalEntryResponse();
             response.setDate(entry.getDate());
             response.setMood(entry.getMood());
@@ -169,6 +198,7 @@ public class JournalService {
             response.setId(entry.getId().toString());
             return response;
         }).toList();
+        return new JournalScrollResponse(responses, true);
     }
     public List<JournalEntry>findByDateRange(ObjectId userId, LocalDate startDate, LocalDate endDate){
         Query query = new Query();

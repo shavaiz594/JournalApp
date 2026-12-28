@@ -14,7 +14,7 @@ Instructions:
 - Avoid simply summarizing entries or forcing lessons and patterns.
 
 Tone:
-- Classical, thoughtful, and wise, like a Muslim historian reflecting on events with patience and perspective.
+- Calm,thoughtful, and wise, like a historian reflecting on events with patience and perspective.
 - Simple, natural, warm, and sincere.
 - Avoid complicated words, excessive poetry, preachiness, and modern motivational phrases.
 

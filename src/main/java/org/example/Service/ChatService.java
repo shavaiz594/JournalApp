@@ -3,14 +3,15 @@ package org.example.Service;
 import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
 import org.example.Enums.IntentType;
-import org.example.Enums.Sentiment;
-import org.example.Utils.Helper_class;
+import org.example.Utils.HelperClass;
 import org.example.entity.JournalEntry;
 import org.example.entity.UserEntry;
 import org.example.repository.Userrepo;
 import org.example.repository.journalrepo;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,11 +25,13 @@ import java.util.List;
 @Slf4j
 public class ChatService {
     @Autowired
-    Helper_class helper;
+    HelperClass helper;
     @Autowired
     private Userrepo userrepo;
     @Autowired
     private IntentClassificationService classificationService;
+    @Autowired
+    private KeeperTokenUsageService usageService;
     @Autowired
     private journalrepo journalrepo;
     @Autowired
@@ -57,41 +60,62 @@ public class ChatService {
         if(userEntry==null){
             throw new RuntimeException("User not found");
         }
+        usageService.checkDailyLimit(userEntry);
         ObjectId id=userEntry.getId();
         String conversationId=id.toString();
-        if(classificationService.classifyQuery(query).equals(IntentType.GENERAL)){
-            return chatClient
+        IntentType intentType=classificationService.classifyQuery(query);
+        Flux<ChatResponse>responseFlux;
+        if(intentType.equals(IntentType.GENERAL)){
+            responseFlux=chatClient
                     .prompt()
                     .system(system -> system
                             .text(GeneralAssistantPrompt)
                     )
                     .user(query)
+                    .options(
+                            GoogleGenAiChatOptions.builder()
+                                    .maxOutputTokens(1000)
+                                    .build()
+                    )
                     .advisors(advisor->advisor.param(ChatMemory.CONVERSATION_ID,conversationId))
                     .stream()
-                    .content();
+                    .chatResponse();
         }
-        if(classificationService.classifyQuery(query).equals(IntentType.JOURNAL_ASSISTANT)){
-            return chatClient
+        else if(intentType.equals(IntentType.JOURNAL_ASSISTANT)){
+            responseFlux=chatClient
                     .prompt()
                     .system(system -> system
                             .text(JournalAssistantPrompt)
                     )
                     .user(query)
+                    .options(
+                            GoogleGenAiChatOptions.builder()
+                                    .maxOutputTokens(1000)
+                                    .build()
+                    )
                     .advisors(advisor->advisor.param(ChatMemory.CONVERSATION_ID,conversationId))
                     .stream()
-                    .content();
+                    .chatResponse();
         }
-        String context= helper.getDataFromVectorDb(query,username);
-        return chatClient
-                .prompt()
-                .system(system -> system
-                        .text(JournalAnalysisPrompt)
-                        .param("journal_context", context)
-                )
-                .user(query)
-                .advisors(advisor->advisor.param(ChatMemory.CONVERSATION_ID,conversationId))
-                .stream()
-                .content();
+        else {
+            String context = helper.getDataFromVectorDb(query, username);
+            responseFlux = chatClient
+                    .prompt()
+                    .system(system -> system
+                            .text(JournalAnalysisPrompt)
+                            .param("journal_context", context)
+                    )
+                    .user(query)
+                    .options(
+                            GoogleGenAiChatOptions.builder()
+                                    .maxOutputTokens(1000)
+                                    .build()
+                    )
+                    .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, conversationId))
+                    .stream()
+                    .chatResponse();
+        }
+        return usageService.trackTokenUsage(responseFlux, userEntry);
     }
     public String getReflections(ObjectId userId){
         List<JournalEntry> entries=journalrepo.findTop4ByUserIdOrderByDateDesc(userId);

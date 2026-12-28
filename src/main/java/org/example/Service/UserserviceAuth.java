@@ -15,11 +15,7 @@ public class UserserviceAuth implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         UserEntry user=null;
-        if (username.contains("@")) {
-            user = userrepo.findByEmail(username);
-        } else {
-            user = userrepo.findByUsername(username);
-        }
+        user=userrepo.findByUsername(username);
         if(user!=null){
             return org.springframework.security.core.userdetails.User.builder()
                     .username(user.getUsername())

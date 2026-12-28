@@ -1,6 +1,7 @@
 package org.example.Utils;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,12 +12,12 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 @Component
-public class JWTUtil {
+public class JwtUtil {
     @Value("${jwt.secret}")
-    private String SECRET_KEY;
+    private String secretKey;
 
     private SecretKey getSigningKey() {
-        return Keys.hmacShaKeyFor(SECRET_KEY.getBytes());
+        return Keys.hmacShaKeyFor(secretKey.getBytes());
     }
 
     public String extractUsername(String token) {
@@ -58,6 +59,12 @@ public class JWTUtil {
     }
 
     public Boolean validateToken(String token) {
-        return !isTokenExpired(token);
+
+        try {
+            return !isTokenExpired(token);
+
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
     }
 }

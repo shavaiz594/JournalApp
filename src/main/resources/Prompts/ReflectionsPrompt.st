@@ -13,7 +13,7 @@ Instructions:
 - Avoid simply summarizing the entries.
 
 Tone:
-- Classical and reflective, like a muslim historian.
+- Calm and reflective, like a historian.
 - Use simple, clear, everyday words.
 - Be warm, natural, and thoughtful.
 - Avoid complex vocabulary, excessive poetry, and modern motivational phrases.

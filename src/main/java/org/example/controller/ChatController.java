@@ -1,5 +1,10 @@
 package org.example.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.example.Service.ChatService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -14,6 +19,9 @@ import reactor.core.publisher.Flux;
 
 @RestController
 @RequestMapping("/chat")
+@Tag(name = "Keeper of Echoes", description = "AI companion endpoints for conversational assistance and reflection"
+)
+@SecurityRequirement(name = "Bearer Authentication")
 public class ChatController {
 
     @Autowired
@@ -23,6 +31,15 @@ public class ChatController {
             value = "/echoink",
             produces = MediaType.TEXT_EVENT_STREAM_VALUE
     )
+    @Operation(
+            summary = "Chat with Keeper of Echoes",
+            description = "Streams AI-generated responses from Keeper of Echoes based on the user's message and relevant journal memories using Server-Sent Events (SSE)."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "AI response streamed successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid message request"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized - JWT token missing or invalid")
+    })
     public Flux<ServerSentEvent<String>> askEchoInk(
             @RequestParam String message) {
 

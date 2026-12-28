@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -26,7 +25,7 @@ import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
-public class appsecurity{
+public class AppSecurity {
     @Autowired
     UserserviceAuth CustomUserDetails;
     @Autowired
@@ -72,7 +71,7 @@ public class appsecurity{
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                Arrays.asList("https://echo-ink-frontend.vercel.app")
+                Arrays.asList("https://echo-ink-frontend.vercel.app","http://localhost:5173")
         );
 
         configuration.setAllowedMethods(
@@ -80,9 +79,15 @@ public class appsecurity{
         );
 
         configuration.setAllowedHeaders(
-                Arrays.asList("Authorization", "Content-Type")
+                Arrays.asList("Authorization", "Content-Type", "Accept")
         );
-
+        configuration.setExposedHeaders(
+                Arrays.asList(
+                        "Retry-After",
+                        "X-Rate-Limit-Limit",
+                        "X-Rate-Limit-Remaining"
+                )
+        );
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source =
