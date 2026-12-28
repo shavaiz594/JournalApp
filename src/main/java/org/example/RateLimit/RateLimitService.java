@@ -14,7 +14,7 @@ public class RateLimitService {
     private final Cache<String, Bucket>buckets;
     public RateLimitService(){
         this.buckets= Caffeine.newBuilder()
-                .maximumSize(100_000)
+                .maximumSize(10_000)
                 .expireAfterAccess(Duration.ofMinutes(2))
                 .build();
     }
