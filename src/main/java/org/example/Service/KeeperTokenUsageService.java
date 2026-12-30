@@ -23,7 +23,7 @@ public class KeeperTokenUsageService {
     private static final ZoneId ZONE = ZoneId.of("Asia/Kolkata");
     public void checkDailyLimit(UserEntry user){
         LocalDate now = LocalDate.now(ZONE);
-        if(user.getTokenUsageDate()==null || user.getTokenUsageDate().equals(now)){
+        if(user.getTokenUsageDate()==null || !user.getTokenUsageDate().equals(now)){
             user.setTokensRemaining(DAILY_LIMIT);
             user.setTokenUsageDate(now);
             userrepo.save(user);

@@ -151,7 +151,13 @@ public class JournalService {
         if (user == null) {
             throw new UsernameNotFoundException("Username not found");
         }
-
+        JournalEntry journalentry = journalrepo.findById(id).orElse(null);
+        if (journalentry == null) {
+            throw new RuntimeException("Journal entry not found");
+        }
+        if(!journalentry.getUserId().equals(user.getId())){
+            throw new RuntimeException("You are not the same user");
+        }
         journalrepo.deleteById(id);
         overviewCacheService.evictOverview(username);
     }
